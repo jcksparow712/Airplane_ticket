@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Revenue Results - Airplane Revenue System</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">AeroRev System</a>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
+                        <h4 class="card-title mb-0">Revenue Breakdown</h4>
+                        <a href="/" class="btn btn-outline-light btn-sm">New Calculation</a>
+                    </div>
+                    
+                    <div class="card-body p-4">
+                        <!-- Summary Cards -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <div class="p-3 bg-light rounded border text-center">
+                                    <p class="text-muted mb-1 small fw-bold text-uppercase">Total Passengers</p>
+                                    <p class="h3 mb-0">{{ breakdown.total_passengers }}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="p-3 bg-light rounded border text-center">
+                                    <p class="text-muted mb-1 small fw-bold text-uppercase">Distance</p>
+                                    <p class="h3 mb-0">{{ breakdown.distance }} <small class="text-muted fs-6">km</small></p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="p-3 bg-light rounded border text-center">
+                                    <p class="text-muted mb-1 small fw-bold text-uppercase">Aircraft</p>
+                                    <p class="h3 mb-0">{{ breakdown.aircraft }}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Breakdown Table -->
+                        <h5 class="border-bottom pb-2 mb-3">Detailed Calculation Table</h5>
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th scope="col">Description</th>
+                                        <th scope="col">Details</th>
+                                        <th scope="col" class="text-end">Amount (USD)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Base Revenue -->
+                                    <tr>
+                                        <td>Economy Class Base</td>
+                                        <td class="text-muted small">@ $0.10/km</td>
+                                        <td class="text-end">${{ "{:,.2f}".format(breakdown.economy_base) }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Business Class Base</td>
+                                        <td class="text-muted small">@ $0.30/km</td>
+                                        <td class="text-end">${{ "{:,.2f}".format(breakdown.business_base) }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>First Class Base</td>
+                                        <td class="text-muted small">@ $0.80/km</td>
+                                        <td class="text-end">${{ "{:,.2f}".format(breakdown.first_class_base) }}</td>
+                                    </tr>
+                                    <tr class="table-secondary fw-bold">
+                                        <td colspan="2">Total Base Revenue</td>
+                                        <td class="text-end">${{ "{:,.2f}".format(breakdown.total_base) }}</td>
+                                    </tr>
+
+                                    <!-- Adjustments -->
+                                    {% if breakdown.surcharge > 0 %}
+                                    <tr class="table-warning">
+                                        <td>High Capacity Surcharge</td>
+                                        <td class="text-muted small">10% added (Total passengers > 300)</td>
+                                        <td class="text-end text-success">+${{ "{:,.2f}".format(breakdown.surcharge) }}</td>
+                                    </tr>
+                                    {% endif %}
+                                    
+                                    {% if breakdown.discount > 0 %}
+                                    <tr class="table-success">
+                                        <td>Long Haul Discount</td>
+                                        <td class="text-muted small">5% deducted (Distance > 5000 km)</td>
+                                        <td class="text-end text-danger">-${{ "{:,.2f}".format(breakdown.discount) }}</td>
+                                    </tr>
+                                    {% endif %}
+                                    
+                                    {% if breakdown.bonus > 0 %}
+                                    <tr class="table-info">
+                                        <td>A380 Utilization Bonus</td>
+                                        <td class="text-muted small">Flat bonus (A380 & passengers > 250)</td>
+                                        <td class="text-end text-success">+${{ "{:,.2f}".format(breakdown.bonus) }}</td>
+                                    </tr>
+                                    {% endif %}
+                                </tbody>
+                                <tfoot class="table-dark">
+                                    <tr>
+                                        <th colspan="2" class="fs-5">Final Total Revenue</th>
+                                        <th class="text-end fs-5">${{ "{:,.2f}".format(breakdown.final_total) }}</th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
